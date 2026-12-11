@@ -438,6 +438,37 @@ Return Value:
   ``browser.close()`` is later called — only the WebSocket is
   disconnected.
 
+For a hosted Chromium browser, pass the complete browser-level ``wss://``
+address to ``browserWSEndpoint``, including any query parameters the
+provider supplied. Store the address in a secret environment variable
+because it may grant control of the browser. For an example of obtaining
+that address, see the `virtual browser setup guide <https://cloudbrowser.tv/virtual-browser>`_.
+
+This check opens and closes a temporary tab and then disconnects. Other tabs
+remain available in the running browser.
+
+.. code-block:: javascript
+
+    var chrome = require("rampart-chromeview");
+    var endpoint = process.env.TEST_CHROME_CDP;
+    if (!endpoint)
+        throw new Error("Set TEST_CHROME_CDP to the test browser's WebSocket endpoint.");
+
+    var browser = chrome.connect({browserWSEndpoint: endpoint});
+    var page;
+    try {
+        page = browser.newPage();
+        page.setContent("<title>CDP smoke test</title><h1>Ready</h1>");
+        rampart.utils.printf("%s\n", page.title());
+    } finally {
+        try {
+            if (page)
+                page.close();
+        } finally {
+            browser.disconnect();
+        }
+    }
+
 chrome.executablePath()
 ~~~~~~~~~~~~~~~~~~~~~~~
 
