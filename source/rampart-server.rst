@@ -367,6 +367,14 @@ Each option below is tagged with its *scope*:
   function will return the pid of the server.  Otherwise the pid of
   the current process is returned.  The default is ``false``.
 
+  On Windows, which cannot fork, the daemon is a new, detached
+  ``rampart`` process which runs the same script with the same
+  arguments, and ``start()`` returns once it is listening.  The script
+  therefore runs a second time, in the daemon, as far as its
+  ``server.start()`` call: whatever it does before that point is done
+  twice.  A script may start several daemon servers, but a daemon
+  cannot itself start another.
+
 * ``user`` *(top-level)* - A :green:`String`, the user account which
   the server will switch to after binding to the specified ip address
   and port.  Only valid if server is started as ``root``.  This setting
